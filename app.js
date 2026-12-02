@@ -26,7 +26,9 @@
     userScores: {},
     globalScores: {},
     totalGlobalVotes: 0,
-    history: []
+    history: [],
+    sessionVotes: 0,
+    sessionCompleted: false
   };
 
   // =========================================================================
@@ -918,6 +920,13 @@
     state.isRevealed = true;
     state.userChoiceId = selectedId;
     state.totalDilemmasAnswered++;
+    state.sessionVotes++;
+    if (state.sessionVotes === 1) {
+      window.GameAnalytics && window.GameAnalytics.start("duel");
+    } else if (state.sessionVotes === 5 && !state.sessionCompleted) {
+      state.sessionCompleted = true;
+      window.GameAnalytics && window.GameAnalytics.complete("duel");
+    }
 
     const [itemA, itemB] = state.currentPair;
     const selectedItem = itemA.id === selectedId ? itemA : itemB;
@@ -1608,6 +1617,10 @@
       renderCatalogView();
     } else if (targetTabId === "view-profile") {
       renderProfileView();
+      if (state.sessionVotes > 0 && !state.sessionCompleted) {
+        state.sessionCompleted = true;
+        window.GameAnalytics && window.GameAnalytics.complete("duel");
+      }
     }
   }
 
